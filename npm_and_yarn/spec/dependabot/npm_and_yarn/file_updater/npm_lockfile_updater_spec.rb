@@ -1107,6 +1107,25 @@ RSpec.describe Dependabot::NpmAndYarn::FileUpdater::NpmLockfileUpdater do
         end
       end
     end
+
+    context "with an EBADENGINE error" do
+      let(:response) do
+        "npm error code EBADENGINE\nnpm error engine Unsupported engine"
+      end
+
+      before do
+        allow(Dependabot::NpmAndYarn::Helpers).to receive_messages(
+          npm_version: Dependabot::NpmAndYarn::Version.new("11.8.0"),
+          node_version: "24.15.0"
+        )
+      end
+
+      it "reports the npm and Node.js versions that were used for the update" do
+        expect { updated_npm_lock }.to raise_error(Dependabot::DependencyFileNotResolvable) do |error|
+          expect(error.message).to include("Dependabot uses Node.js 24.15.0 and NPM 11.8.0.")
+        end
+      end
+    end
   end
 
   context "with a override that conflicts with direct dependency" do
